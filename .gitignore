@@ -24,9 +24,10 @@ dist-ssr
 *.key
 *service-account*.json
 
-# Wrangler / Cloudflare
+# Wrangler / Cloudflare / Vercel
 .wrangler/
 .dev.vars
+.vercel/
 
 # Editor directories and files
 .vscode/*

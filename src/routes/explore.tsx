@@ -1,4 +1,3 @@
-import { zodValidator } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { createFileRoute, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -8,15 +7,13 @@ import { categories, locations, feedOptions, pageHead } from "@/lib/foundigo";
 import { EmptyState, IntegrationNotice, PageHeading, ItemCard } from "@/components/foundigo/shared";
 
 export const Route = createFileRoute("/explore")({
-  validateSearch: zodValidator(
-    z.object({
-      q: z.string().optional(),
-      type: z.string().optional(),
-      category: z.string().optional(),
-      location: z.string().optional(),
-      date: z.string().optional(),
-    }),
-  ),
+  validateSearch: z.object({
+    q: z.string().optional(),
+    type: z.string().optional(),
+    category: z.string().optional(),
+    location: z.string().optional(),
+    date: z.string().optional(),
+  }),
   head: () =>
     pageHead(
       "Explore items",
@@ -74,7 +71,7 @@ function Explore() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const {
-    data: { items },
+    data: { items, status },
   } = useSuspenseQuery(feedOptions);
   const filtered = Boolean(
     search.q || search.category || search.location || search.date || search.type,
@@ -198,7 +195,7 @@ function Explore() {
           )}
         </div>
       </motion.div>
-      <IntegrationNotice />
+      <IntegrationNotice status={status} />
       {visible.length ? (
         <motion.div className="items-grid" layout>
           <AnimatePresence mode="popLayout">

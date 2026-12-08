@@ -1,4 +1,5 @@
 import { Link, useHydrated, useLocation } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import {
@@ -12,7 +13,14 @@ import {
   Files,
   Sparkles,
   Heart,
+  LogIn,
+  LogOut,
 } from "lucide-react";
+import {
+  authSessionOptions,
+  clearFoundigoQueriesOnAuthChange,
+  foundigoService,
+} from "@/lib/foundigo";
 
 const navigation = [
   { to: "/", name: "Home", icon: House },
@@ -37,8 +45,41 @@ export function Brand() {
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [dark, setDark] = useState(true);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState("");
   const hydrated = useHydrated();
   const location = useLocation();
+  const queryClient = useQueryClient();
+  const { data: authState } = useQuery({
+    ...authSessionOptions,
+    enabled: hydrated,
+  });
+
+  async function handleSignIn() {
+    setAuthBusy(true);
+    setAuthError("");
+    try {
+      await foundigoService.signInWithGoogle();
+      await clearFoundigoQueriesOnAuthChange(queryClient);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Google Sign-In failed.");
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function handleSignOut() {
+    setAuthBusy(true);
+    setAuthError("");
+    try {
+      await foundigoService.signOut();
+      await clearFoundigoQueriesOnAuthChange(queryClient);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "Sign-out failed.");
+    } finally {
+      setAuthBusy(false);
+    }
+  }
 
   useEffect(() => {
     try {
@@ -112,12 +153,49 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 </motion.span>
               </AnimatePresence>
             </button>
+            {authState?.authenticated ? (
+              <div className="header-auth-group">
+                <span className="header-user-chip" title={authState.user?.email ?? undefined}>
+                  {authState.user?.displayName || authState.user?.email || "Signed in"}
+                </span>
+                <button
+                  type="button"
+                  className="button outlined auth-button"
+                  aria-label="Sign out"
+                  disabled={!hydrated || authBusy}
+                  onClick={handleSignOut}
+                >
+                  <LogOut size={15} />
+                  {authBusy ? "Signing out…" : "Sign out"}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="button outlined auth-button"
+                aria-label="Sign in with Google"
+                title="Sign in with Google"
+                disabled={!hydrated || authBusy}
+                onClick={handleSignIn}
+              >
+                <LogIn size={15} />
+                {authBusy ? "Signing in…" : "Sign in"}
+              </button>
+            )}
             <Link to="/report" className="button primary header-report">
               <Plus size={17} /> Report an item
             </Link>
           </div>
         </div>
       </header>
+      {authError ? (
+        <div className="auth-banner-error" role="alert">
+          <span>{authError}</span>
+          <button type="button" onClick={() => setAuthError("")} aria-label="Dismiss auth error">
+            Dismiss
+          </button>
+        </div>
+      ) : null}
       <motion.main
         id="main-content"
         key={location.pathname}

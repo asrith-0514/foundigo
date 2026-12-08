@@ -17,7 +17,7 @@ export const Route = createFileRoute("/matches/$id")({
 function MatchDetail() {
   const { id } = Route.useParams();
   const {
-    data: { matches },
+    data: { matches, status },
   } = useSuspenseQuery(feedOptions);
   const match = matches.find((candidate) => candidate.id === id);
 
@@ -32,7 +32,7 @@ function MatchDetail() {
         title="Every comeback starts with a clue."
         description="Compare the reports and review real evidence before taking the next step."
       />
-      <IntegrationNotice />
+      <IntegrationNotice status={status} />
       {match ? (
         <MatchCard match={match} featured />
       ) : (

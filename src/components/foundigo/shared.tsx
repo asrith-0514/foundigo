@@ -1,39 +1,26 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import {
-  Backpack,
   ArrowUpRight,
   Search,
   Sparkles,
   ShieldCheck,
   MapPin,
   CalendarDays,
-  BookOpen,
-  Headphones,
-  KeyRound,
-  FileText,
-  Glasses,
   Radio,
   ArrowRight,
   ScanSearch,
-  Smartphone,
-  WalletCards,
+  LogIn,
 } from "lucide-react";
-import type { PublicItem, PublicMatch } from "@/lib/foundigo";
-
-export const categoryIcons = [Headphones, Backpack, KeyRound, BookOpen, FileText, Glasses];
-
-export function getCategoryIcon(category: string) {
-  const normalized = category.toLowerCase();
-  if (normalized.includes("electronic")) return Headphones;
-  if (normalized.includes("bag")) return Backpack;
-  if (normalized.includes("accessor")) return KeyRound;
-  if (normalized.includes("book")) return BookOpen;
-  if (normalized.includes("document")) return FileText;
-  if (normalized.includes("phone")) return Smartphone;
-  if (normalized.includes("wallet")) return WalletCards;
-  return Glasses;
-}
+import { getCategoryIcon } from "@/lib/category-icons";
+import {
+  clearFoundigoQueriesOnAuthChange,
+  foundigoService,
+  type PublicItem,
+  type PublicMatch,
+} from "@/lib/foundigo";
 
 export function Reveal({
   children,
@@ -103,7 +90,60 @@ export function EmptyState({
   );
 }
 
-export function IntegrationNotice({ compact = false }: { compact?: boolean }) {
+export function SignInRequiredNotice({ context }: { context: string }) {
+  const queryClient = useQueryClient();
+  const [signingIn, setSigningIn] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSignIn() {
+    setSigningIn(true);
+    setError("");
+    try {
+      await foundigoService.signInWithGoogle();
+      await clearFoundigoQueriesOnAuthChange(queryClient);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Google Sign-In failed.");
+    } finally {
+      setSigningIn(false);
+    }
+  }
+
+  return (
+    <div className="integration-notice auth-notice" role="status">
+      <span className="connection-icon">
+        <LogIn size={16} />
+      </span>
+      <span>
+        <strong>Google Sign-In required.</strong> Sign in with your Google account before {context}.
+        Public item browsing remains open to everyone.
+        {error ? (
+          <span className="auth-inline-error" role="alert">
+            {" "}
+            {error}
+          </span>
+        ) : null}
+      </span>
+      <button
+        type="button"
+        className="button primary auth-prompt-button"
+        disabled={signingIn}
+        onClick={handleSignIn}
+      >
+        <LogIn size={15} />
+        {signingIn ? "Signing in…" : "Sign in with Google"}
+      </button>
+    </div>
+  );
+}
+
+export function IntegrationNotice({
+  compact = false,
+  status = "unavailable",
+}: {
+  compact?: boolean;
+  status?: "ready" | "unavailable";
+}) {
+  if (status === "ready") return null;
   return (
     <div className={`integration-notice ${compact ? "compact" : ""}`} role="status">
       <span className="connection-icon">
@@ -113,7 +153,7 @@ export function IntegrationNotice({ compact = false }: { compact?: boolean }) {
         <strong>Campus connection pending.</strong>{" "}
         {compact
           ? "No live student reports are shown."
-          : "Real report and match data will appear after the existing FOUNDIGO service is linked. Nothing here is simulated."}
+          : "Real report and match data will appear after the FOUNDIGO backend service is configured. Nothing here is simulated."}
       </span>
       <span className="connection-status">OFFLINE</span>
     </div>

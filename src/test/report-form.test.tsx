@@ -93,6 +93,15 @@ describe("ReportForm", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /remove image/i }));
     expect(screen.queryByAltText(/your item preview/i)).not.toBeInTheDocument();
+
+    const corruptImage = new File(["not-a-real-png"], "corrupt.png", { type: "image/png" });
+    fireEvent.change(fileInput, { target: { files: [corruptImage] } });
+    const previewImg = screen.getByAltText(/your item preview/i);
+    fireEvent.error(previewImg);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "We couldn’t preview this image file. Please choose another JPG, PNG, or WebP.",
+    );
+    expect(screen.queryByAltText(/your item preview/i)).not.toBeInTheDocument();
   });
 
   it("rejects future dates on the when & where step", async () => {
@@ -164,10 +173,40 @@ describe("ReportForm", () => {
     ).toBeInTheDocument();
     expect(within(reviewSection as HTMLElement).queryByText(secretMarker)).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /check submission availability/i }));
+    fireEvent.click(screen.getByRole("button", { name: /submit report/i }));
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent(
-      "Report submission is awaiting integration. Your report has not been saved.",
+    expect(alert).toHaveTextContent(/your report has not been saved\./i);
+  });
+
+  it("requires private identifying details for found reports before reviewing draft", async () => {
+    render(<ReportForm initialType="found" />);
+    fireEvent.click(screen.getByRole("button", { name: /continue/i })); // Step 1
+    await screen.findByLabelText(/upload item image/i);
+
+    fireEvent.click(screen.getByRole("button", { name: /continue/i })); // Step 2
+    fireEvent.change(await screen.findByLabelText(/item name/i), {
+      target: { value: "Silver keycard" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /^accessories$/i }));
+    fireEvent.change(screen.getByLabelText(/description/i), {
+      target: { value: "Found silver keychain holder on bench" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /continue/i })); // Step 3
+
+    fireEvent.change(await screen.findByLabelText(/^date/i), {
+      target: { value: "2026-01-15" },
+    });
+    fireEvent.change(screen.getByLabelText(/campus location/i), {
+      target: { value: "Library" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /continue/i })); // Step 4
+
+    await screen.findByLabelText(/private identifying details/i);
+    fireEvent.click(screen.getByRole("button", { name: /review draft/i }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /found reports require private identifying/i,
     );
+    expect(screen.queryByText(/your draft review/i)).not.toBeInTheDocument();
   });
 });

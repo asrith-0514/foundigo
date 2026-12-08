@@ -425,6 +425,56 @@ select:focus-visible {
   font-size: 11px;
 }
 
+.header-auth-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-user-chip {
+  max-width: 148px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.auth-button {
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.auth-banner-error {
+  max-width: 1240px;
+  margin: 8px auto 0;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--destructive);
+  border-radius: 12px;
+  background: color-mix(in oklch, var(--destructive) 12%, var(--surface-2));
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.auth-banner-error button {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 11px;
+}
+
 .found-button {
   border-color: var(--lime);
   background: var(--lime);
@@ -1162,6 +1212,26 @@ select:focus-visible {
 .integration-notice.compact {
   padding: 10px 12px;
   font-size: 9px;
+}
+
+.auth-notice {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.auth-prompt-button {
+  min-height: 38px;
+  padding: 8px 14px;
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.auth-inline-error {
+  display: block;
+  margin-top: 4px;
+  color: var(--destructive);
+  font-weight: 600;
 }
 
 .recent-grid {
@@ -3697,6 +3767,16 @@ select:focus-visible {
   .theme-button {
     width: 38px;
     height: 38px;
+  }
+
+  .header-user-chip {
+    max-width: 92px;
+    font-size: 10px;
+  }
+
+  .auth-button {
+    min-height: 38px;
+    padding: 8px 10px;
   }
 
   .mobile-nav {

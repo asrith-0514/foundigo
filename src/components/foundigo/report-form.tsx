@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { Link } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
 import {
   Search,
@@ -14,20 +15,29 @@ import {
   ImagePlus,
   ShieldCheck,
 } from "lucide-react";
+import { categoryIcons } from "@/lib/category-icons";
 import {
   categories,
   locations,
   emptyDraft,
+  getLocalTodayDate,
   validateStep,
   validateImage,
   foundigoService,
+  type PublicItem,
   type ReportDraft,
 } from "@/lib/foundigo";
-import { categoryIcons, PageHeading } from "./shared";
+import { PageHeading, SignInRequiredNotice } from "./shared";
 
 const steps = ["The situation", "Add a photo", "Item details", "When & where", "Private details"];
 
-export function ReportForm({ initialType }: { initialType: string | undefined }) {
+export function ReportForm({
+  initialType,
+  authRequired = false,
+}: {
+  initialType: string | undefined;
+  authRequired?: boolean;
+}) {
   const [draft, setDraft] = useState<ReportDraft>({
     ...emptyDraft,
     type: initialType === "lost" || initialType === "found" ? initialType : "",
@@ -38,9 +48,19 @@ export function ReportForm({ initialType }: { initialType: string | undefined })
   const [preview, setPreview] = useState("");
   const [reading, setReading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState<{ report: PublicItem; matchesCreated: number } | null>(
+    null,
+  );
   const [review, setReview] = useState(false);
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (initialType === "lost" || initialType === "found") {
+      setDraft((previous) => ({ ...previous, type: initialType }));
+      setError("");
+    }
+  }, [initialType]);
 
   useEffect(() => {
     if (!file) {
@@ -83,7 +103,8 @@ export function ReportForm({ initialType }: { initialType: string | undefined })
     setSubmitting(true);
     setError("");
     try {
-      await foundigoService.submitReport();
+      const result = await foundigoService.submitReport(draft, file);
+      setSubmitted(result);
     } catch (submissionError) {
       setError(
         submissionError instanceof Error
@@ -113,7 +134,7 @@ export function ReportForm({ initialType }: { initialType: string | undefined })
           value={draft[key]}
           placeholder={placeholder}
           onChange={(event) => update(key, event.target.value)}
-          {...(type === "date" ? { max: new Date().toISOString().slice(0, 10) } : {})}
+          {...(type === "date" ? { max: getLocalTodayDate() } : {})}
         />
       </label>
     );
@@ -126,6 +147,9 @@ export function ReportForm({ initialType }: { initialType: string | undefined })
         title="Let’s start a comeback."
         description="Five quick steps. One very useful little story. Take your time—we’ll keep the private bits private."
       />
+      {authRequired ? (
+        <SignInRequiredNotice context="uploading photos or submitting a report" />
+      ) : null}
       <div className="form-layout">
         <aside className="form-sidebar">
           <span className="micro-label">YOUR COMEBACK CHECKLIST</span>
@@ -164,7 +188,15 @@ export function ReportForm({ initialType }: { initialType: string | undefined })
           onSubmit={(event) => {
             event.preventDefault();
             if (step < 4) next();
-            else setReview(true);
+            else {
+              const problem = validateStep(4, draft);
+              if (problem) {
+                setError(problem);
+                return;
+              }
+              setError("");
+              setReview(true);
+            }
           }}
         >
           <div className="form-progress-label">
@@ -246,7 +278,10 @@ export function ReportForm({ initialType }: { initialType: string | undefined })
                     accept="image/jpeg,image/png,image/webp"
                     aria-label="Upload item image"
                     className="file-input"
-                    onChange={(event) => chooseFile(event.target.files?.[0])}
+                    onChange={(event) => {
+                      chooseFile(event.target.files?.[0]);
+                      event.target.value = "";
+                    }}
                   />
                   {preview ? (
                     <motion.div
@@ -254,7 +289,18 @@ export function ReportForm({ initialType }: { initialType: string | undefined })
                       initial={{ opacity: 0, scale: 0.97 }}
                       animate={{ opacity: 1, scale: 1 }}
                     >
-                      <img src={preview} alt="Your item preview" onLoad={() => setReading(false)} />
+                      <img
+                        src={preview}
+                        alt="Your item preview"
+                        onLoad={() => setReading(false)}
+                        onError={() => {
+                          setFile(null);
+                          setReading(false);
+                          setError(
+                            "We couldn’t preview this image file. Please choose another JPG, PNG, or WebP.",
+                          );
+                        }}
+                      />
                       <button
                         type="button"
                         className="remove-image"
@@ -301,7 +347,7 @@ export function ReportForm({ initialType }: { initialType: string | undefined })
                       <Check size={15} />
                       {reading
                         ? "Preparing local preview…"
-                        : "Ready to preview · not uploaded to the service"}
+                        : "Ready for private cloud upload on submit"}
                     </div>
                   )}
                   <div className="soft-notice">
@@ -398,12 +444,17 @@ export function ReportForm({ initialType }: { initialType: string | undefined })
                   </p>
                   <div className="soft-notice">
                     <LockKeyhole size={21} />
-                    This draft stays in memory while this page is open. It has not been sent or
-                    saved.
+                    Private details are stored separately on the server and are never shown in
+                    public feeds or match cards.
                   </div>
                   <label className="form-label">
                     <span className="field-label">
-                      Private identifying details <span className="optional">(optional)</span>
+                      Private identifying details{" "}
+                      {draft.type === "found" ? (
+                        <span className="required-dot">*</span>
+                      ) : (
+                        <span className="optional">(optional)</span>
+                      )}
                     </span>
                     <textarea
                       value={draft.privateDetails}
@@ -412,53 +463,78 @@ export function ReportForm({ initialType }: { initialType: string | undefined })
                       rows={4}
                     />
                   </label>
-                  <div className="integration-notice">
-                    <span className="connection-icon">
-                      <AlertCircle size={17} />
-                    </span>
-                    <span>
-                      <strong>Submission is pending integration.</strong> You can review your draft,
-                      but it cannot be saved until the existing service is connected.
-                    </span>
-                  </div>
-                  {review && (
+                  {submitted ? (
                     <motion.div
                       className="draft-review"
+                      role="status"
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                     >
                       <div className="draft-review-heading">
-                        <span className="micro-label">FINAL LOOK</span>
-                        <span className="badge pending">Not submitted</span>
+                        <span className="micro-label">REPORT SAVED</span>
+                        <span className="badge found">Submitted</span>
                       </div>
-                      <h3>Your draft review</h3>
-                      <dl>
-                        <dt>Report</dt>
-                        <dd>{draft.type === "lost" ? "Lost item" : "Found item"}</dd>
-                        <dt>Item</dt>
-                        <dd>{draft.name}</dd>
-                        <dt>Category</dt>
-                        <dd>{draft.category}</dd>
-                        <dt>When & where</dt>
-                        <dd>
-                          {draft.date} · {draft.location}
-                        </dd>
-                        <dt>Private details</dt>
-                        <dd>
-                          {draft.privateDetails
-                            ? "Included privately · hidden from review"
-                            : "Not added"}
-                        </dd>
-                      </dl>
-                      <button
-                        type="button"
-                        className="button outlined"
-                        disabled={submitting}
-                        onClick={submit}
-                      >
-                        {submitting ? "Checking availability…" : "Check submission availability"}
-                      </button>
+                      <h3>Your report is live.</h3>
+                      <p>
+                        {submitted.matchesCreated > 0
+                          ? `We found ${submitted.matchesCreated} potential candidate match(es) for you to review.`
+                          : "We will automatically check for candidate matches as new campus reports arrive."}
+                      </p>
+                      <div className="hero-buttons">
+                        <Link
+                          to="/reports/$id"
+                          params={{ id: submitted.report.id }}
+                          className="button primary"
+                        >
+                          View report
+                          <ArrowRight size={16} />
+                        </Link>
+                        <Link to="/matches" className="button outlined">
+                          Check matches
+                          <ArrowRight size={16} />
+                        </Link>
+                      </div>
                     </motion.div>
+                  ) : (
+                    review && (
+                      <motion.div
+                        className="draft-review"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                      >
+                        <div className="draft-review-heading">
+                          <span className="micro-label">FINAL LOOK</span>
+                          <span className="badge pending">Ready to submit</span>
+                        </div>
+                        <h3>Your draft review</h3>
+                        <dl>
+                          <dt>Report</dt>
+                          <dd>{draft.type === "lost" ? "Lost item" : "Found item"}</dd>
+                          <dt>Item</dt>
+                          <dd>{draft.name}</dd>
+                          <dt>Category</dt>
+                          <dd>{draft.category}</dd>
+                          <dt>When & where</dt>
+                          <dd>
+                            {draft.date} · {draft.location}
+                          </dd>
+                          <dt>Private details</dt>
+                          <dd>
+                            {draft.privateDetails
+                              ? "Included privately · hidden from review"
+                              : "Not added"}
+                          </dd>
+                        </dl>
+                        <button
+                          type="button"
+                          className="button primary"
+                          disabled={submitting}
+                          onClick={submit}
+                        >
+                          {submitting ? "Submitting report…" : "Submit report"}
+                        </button>
+                      </motion.div>
+                    )
                   )}
                 </>
               )}

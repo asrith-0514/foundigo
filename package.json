@@ -19,7 +19,7 @@
     "cross-spawn": "7.1.2"
   },
   "dependencies": {
-    "@hookform/resolvers": "^5.2.2",
+    "@google/genai": "^3.8.0",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
     "@radix-ui/react-aspect-ratio": "^1.1.8",
@@ -51,12 +51,13 @@
     "@tanstack/react-router": "1.170.42",
     "@tanstack/react-start": "1.168.61",
     "@tanstack/router-plugin": "1.168.43",
-    "@tanstack/zod-adapter": "^1.167.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.1.0",
     "embla-carousel-react": "^8.6.0",
+    "firebase": "^13.4.0",
+    "firebase-admin": "^14.5.1",
     "input-otp": "^1.4.2",
     "lucide-react": "^0.575.0",
     "motion": "^15.0.1",

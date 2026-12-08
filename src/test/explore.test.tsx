@@ -37,7 +37,7 @@ describe("Explore route", () => {
   it("filters items by search query, type, category, location, date, and clears filters", async () => {
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(feedOptions.queryKey, {
-      status: "unavailable",
+      status: "ready",
       items: sampleUiItems,
       matches: [],
       message: "Test presentation data",

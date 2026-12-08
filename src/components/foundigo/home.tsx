@@ -14,15 +14,9 @@ import {
   WalletCards,
   Zap,
 } from "lucide-react";
+import { categoryIcons } from "@/lib/category-icons";
 import { feedOptions, categories } from "@/lib/foundigo";
-import {
-  categoryIcons,
-  EmptyState,
-  IntegrationNotice,
-  ItemCard,
-  PrivacyStrip,
-  Reveal,
-} from "./shared";
+import { EmptyState, IntegrationNotice, ItemCard, PrivacyStrip, Reveal } from "./shared";
 
 const tickerMessages = [
   "LOST THINGS. FOUND PEOPLE.",
@@ -42,7 +36,7 @@ const categoryNotes = [
 
 export function Home() {
   const {
-    data: { items },
+    data: { items, status },
   } = useSuspenseQuery(feedOptions);
   const lostItems = items.filter((item) => item.type === "lost").slice(0, 2);
   const foundItems = items.filter((item) => item.type === "found").slice(0, 2);
@@ -245,7 +239,7 @@ export function Home() {
             <ArrowUpRight size={16} />
           </Link>
         </div>
-        <IntegrationNotice compact />
+        <IntegrationNotice compact status={status} />
         <div className="recent-grid">
           {(
             [

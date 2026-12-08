@@ -58,7 +58,7 @@ function Privacy() {
           {
             Icon: Monitor,
             title: "Know who can see your activity.",
-            text: "Browser-session identity is not connected in this frontend. Report access and session rules must be verified against the existing service before launch.",
+            text: "Reporting, private photos, matching, verification, and recovery require verified Google Sign-In backed by HttpOnly session cookies.",
           },
           {
             Icon: ShieldCheck,
@@ -78,9 +78,8 @@ function Privacy() {
       <div className="content-card">
         <h3>A transparent little note</h3>
         <p>
-          This frontend does not yet submit reports or collect verification answers. We cannot
-          confirm the existing service’s storage, image access, session identity, or security
-          protections until its code and API contract are supplied.
+          Public item listings on Explore remain open without login and never expose private clues,
+          verification answers, or reporter email addresses.
         </p>
         <Link to="/report" className="text-link">
           Prepare a report

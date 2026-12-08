@@ -29,13 +29,13 @@ describe("Reports and Recovery routes", () => {
     });
   });
 
-  it("shows unavailable state and recovery link on /reports/$id when record is absent", async () => {
+  it("shows unavailable state and safe matches link on /reports/$id when record has no linked match", async () => {
     await renderAppAt("/reports/report-123");
 
     expect(screen.getByRole("heading", { name: /report details\./i })).toBeInTheDocument();
     expect(screen.getByText(/your comeback stories will live here\./i)).toBeInTheDocument();
-    const recoveryLink = screen.getByRole("link", { name: /view recovery information/i });
-    expect(recoveryLink).toHaveAttribute("href", "/recovery/report-123");
+    const matchesLink = screen.getByRole("link", { name: /check matches & verification/i });
+    expect(matchesLink).toHaveAttribute("href", "/matches");
   });
 
   it("keeps recovery confirmation disabled while backend endpoint is pending", async () => {

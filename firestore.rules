@@ -1,0 +1,11 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // All reads and writes go strictly through authenticated FOUNDIGO server endpoints
+    // using the Firebase Admin SDK. Deny all direct client/public access.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

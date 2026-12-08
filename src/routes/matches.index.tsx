@@ -7,6 +7,7 @@ import {
   IntegrationNotice,
   MatchCard,
   PageHeading,
+  SignInRequiredNotice,
 } from "@/components/foundigo/shared";
 
 export const Route = createFileRoute("/matches/")({
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/matches/")({
 
 function Matches() {
   const {
-    data: { matches },
+    data: { matches, status, matchesAuthRequired },
   } = useSuspenseQuery(feedOptions);
 
   return (
@@ -47,7 +48,10 @@ function Matches() {
         </div>
         <Sparkles className="match-notice-spark" size={24} />
       </div>
-      <IntegrationNotice />
+      <IntegrationNotice status={status} />
+      {matchesAuthRequired ? (
+        <SignInRequiredNotice context="viewing personal matches and verification leads" />
+      ) : null}
       {matches.length ? (
         <div className="matches-grid">
           {matches.map((match, index) => (

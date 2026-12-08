@@ -13,12 +13,22 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReportRouteImport } from './routes/report'
+import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as MatchesIndexRouteImport } from './routes/matches.index'
 import { Route as MatchesIdRouteImport } from './routes/matches.$id'
 import { Route as RecoveryIdRouteImport } from './routes/recovery.$id'
 import { Route as ReportsIndexRouteImport } from './routes/reports.index'
 import { Route as ReportsIdRouteImport } from './routes/reports.$id'
 import { Route as VerificationIdRouteImport } from './routes/verification.$id'
+import { Route as ApiAuthLogoutRouteImport } from './routes/api.auth.logout'
+import { Route as ApiAuthSessionRouteImport } from './routes/api.auth.session'
+import { Route as ApiMatchesIndexRouteImport } from './routes/api.matches.index'
+import { Route as ApiReportsIndexRouteImport } from './routes/api.reports.index'
+import { Route as ApiReportsUploadUrlRouteImport } from './routes/api.reports.upload-url'
+import { Route as ApiMatchesIdRecoveryRouteImport } from './routes/api.matches.$id.recovery'
+import { Route as ApiMatchesIdVerificationRouteImport } from './routes/api.matches.$id.verification'
+import { Route as ApiReportsIdIndexRouteImport } from './routes/api.reports.$id.index'
+import { Route as ApiReportsIdImageRouteImport } from './routes/api.reports.$id.image'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -38,6 +48,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const ReportRoute = ReportRouteImport.update({
   id: '/report',
   path: '/report',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MatchesIndexRoute = MatchesIndexRouteImport.update({
@@ -70,30 +85,96 @@ const VerificationIdRoute = VerificationIdRouteImport.update({
   path: '/verification/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthLogoutRoute = ApiAuthLogoutRouteImport.update({
+  id: '/api/auth/logout',
+  path: '/api/auth/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSessionRoute = ApiAuthSessionRouteImport.update({
+  id: '/api/auth/session',
+  path: '/api/auth/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMatchesIndexRoute = ApiMatchesIndexRouteImport.update({
+  id: '/api/matches/',
+  path: '/api/matches/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiReportsIndexRoute = ApiReportsIndexRouteImport.update({
+  id: '/api/reports/',
+  path: '/api/reports/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiReportsUploadUrlRoute = ApiReportsUploadUrlRouteImport.update({
+  id: '/api/reports/upload-url',
+  path: '/api/reports/upload-url',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMatchesIdRecoveryRoute = ApiMatchesIdRecoveryRouteImport.update({
+  id: '/api/matches/$id/recovery',
+  path: '/api/matches/$id/recovery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMatchesIdVerificationRoute =
+  ApiMatchesIdVerificationRouteImport.update({
+    id: '/api/matches/$id/verification',
+    path: '/api/matches/$id/verification',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiReportsIdIndexRoute = ApiReportsIdIndexRouteImport.update({
+  id: '/api/reports/$id/',
+  path: '/api/reports/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiReportsIdImageRoute = ApiReportsIdImageRouteImport.update({
+  id: '/api/reports/$id/image',
+  path: '/api/reports/$id/image',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/explore': typeof ExploreRoute
   '/privacy': typeof PrivacyRoute
   '/report': typeof ReportRoute
+  '/api/health': typeof ApiHealthRoute
   '/matches/$id': typeof MatchesIdRoute
   '/recovery/$id': typeof RecoveryIdRoute
   '/reports/$id': typeof ReportsIdRoute
   '/verification/$id': typeof VerificationIdRoute
   '/matches/': typeof MatchesIndexRoute
   '/reports/': typeof ReportsIndexRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/session': typeof ApiAuthSessionRoute
+  '/api/reports/upload-url': typeof ApiReportsUploadUrlRoute
+  '/api/matches/': typeof ApiMatchesIndexRoute
+  '/api/reports/': typeof ApiReportsIndexRoute
+  '/api/matches/$id/recovery': typeof ApiMatchesIdRecoveryRoute
+  '/api/matches/$id/verification': typeof ApiMatchesIdVerificationRoute
+  '/api/reports/$id/image': typeof ApiReportsIdImageRoute
+  '/api/reports/$id/': typeof ApiReportsIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/explore': typeof ExploreRoute
   '/privacy': typeof PrivacyRoute
   '/report': typeof ReportRoute
+  '/api/health': typeof ApiHealthRoute
   '/matches/$id': typeof MatchesIdRoute
   '/recovery/$id': typeof RecoveryIdRoute
   '/reports/$id': typeof ReportsIdRoute
   '/verification/$id': typeof VerificationIdRoute
   '/matches': typeof MatchesIndexRoute
   '/reports': typeof ReportsIndexRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/session': typeof ApiAuthSessionRoute
+  '/api/reports/upload-url': typeof ApiReportsUploadUrlRoute
+  '/api/matches': typeof ApiMatchesIndexRoute
+  '/api/reports': typeof ApiReportsIndexRoute
+  '/api/matches/$id/recovery': typeof ApiMatchesIdRecoveryRoute
+  '/api/matches/$id/verification': typeof ApiMatchesIdVerificationRoute
+  '/api/reports/$id/image': typeof ApiReportsIdImageRoute
+  '/api/reports/$id': typeof ApiReportsIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -101,12 +182,22 @@ export interface FileRoutesById {
   '/explore': typeof ExploreRoute
   '/privacy': typeof PrivacyRoute
   '/report': typeof ReportRoute
+  '/api/health': typeof ApiHealthRoute
   '/matches/$id': typeof MatchesIdRoute
   '/recovery/$id': typeof RecoveryIdRoute
   '/reports/$id': typeof ReportsIdRoute
   '/verification/$id': typeof VerificationIdRoute
   '/matches/': typeof MatchesIndexRoute
   '/reports/': typeof ReportsIndexRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/session': typeof ApiAuthSessionRoute
+  '/api/reports/upload-url': typeof ApiReportsUploadUrlRoute
+  '/api/matches/': typeof ApiMatchesIndexRoute
+  '/api/reports/': typeof ApiReportsIndexRoute
+  '/api/matches/$id/recovery': typeof ApiMatchesIdRecoveryRoute
+  '/api/matches/$id/verification': typeof ApiMatchesIdVerificationRoute
+  '/api/reports/$id/image': typeof ApiReportsIdImageRoute
+  '/api/reports/$id/': typeof ApiReportsIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -115,36 +206,66 @@ export interface FileRouteTypes {
     | '/explore'
     | '/privacy'
     | '/report'
+    | '/api/health'
     | '/matches/$id'
     | '/recovery/$id'
     | '/reports/$id'
     | '/verification/$id'
     | '/matches/'
     | '/reports/'
+    | '/api/auth/logout'
+    | '/api/auth/session'
+    | '/api/reports/upload-url'
+    | '/api/matches/'
+    | '/api/reports/'
+    | '/api/matches/$id/recovery'
+    | '/api/matches/$id/verification'
+    | '/api/reports/$id/image'
+    | '/api/reports/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/explore'
     | '/privacy'
     | '/report'
+    | '/api/health'
     | '/matches/$id'
     | '/recovery/$id'
     | '/reports/$id'
     | '/verification/$id'
     | '/matches'
     | '/reports'
+    | '/api/auth/logout'
+    | '/api/auth/session'
+    | '/api/reports/upload-url'
+    | '/api/matches'
+    | '/api/reports'
+    | '/api/matches/$id/recovery'
+    | '/api/matches/$id/verification'
+    | '/api/reports/$id/image'
+    | '/api/reports/$id'
   id:
     | '__root__'
     | '/'
     | '/explore'
     | '/privacy'
     | '/report'
+    | '/api/health'
     | '/matches/$id'
     | '/recovery/$id'
     | '/reports/$id'
     | '/verification/$id'
     | '/matches/'
     | '/reports/'
+    | '/api/auth/logout'
+    | '/api/auth/session'
+    | '/api/reports/upload-url'
+    | '/api/matches/'
+    | '/api/reports/'
+    | '/api/matches/$id/recovery'
+    | '/api/matches/$id/verification'
+    | '/api/reports/$id/image'
+    | '/api/reports/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -152,12 +273,22 @@ export interface RootRouteChildren {
   ExploreRoute: typeof ExploreRoute
   PrivacyRoute: typeof PrivacyRoute
   ReportRoute: typeof ReportRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   MatchesIdRoute: typeof MatchesIdRoute
   RecoveryIdRoute: typeof RecoveryIdRoute
   ReportsIdRoute: typeof ReportsIdRoute
   VerificationIdRoute: typeof VerificationIdRoute
   MatchesIndexRoute: typeof MatchesIndexRoute
   ReportsIndexRoute: typeof ReportsIndexRoute
+  ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
+  ApiAuthSessionRoute: typeof ApiAuthSessionRoute
+  ApiReportsUploadUrlRoute: typeof ApiReportsUploadUrlRoute
+  ApiMatchesIndexRoute: typeof ApiMatchesIndexRoute
+  ApiReportsIndexRoute: typeof ApiReportsIndexRoute
+  ApiMatchesIdRecoveryRoute: typeof ApiMatchesIdRecoveryRoute
+  ApiMatchesIdVerificationRoute: typeof ApiMatchesIdVerificationRoute
+  ApiReportsIdImageRoute: typeof ApiReportsIdImageRoute
+  ApiReportsIdIndexRoute: typeof ApiReportsIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -188,6 +319,13 @@ declare module '@tanstack/react-router' {
       path: '/report'
       fullPath: '/report'
       preLoaderRoute: typeof ReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/matches/': {
@@ -232,6 +370,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerificationIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/logout': {
+      id: '/api/auth/logout'
+      path: '/api/auth/logout'
+      fullPath: '/api/auth/logout'
+      preLoaderRoute: typeof ApiAuthLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/session': {
+      id: '/api/auth/session'
+      path: '/api/auth/session'
+      fullPath: '/api/auth/session'
+      preLoaderRoute: typeof ApiAuthSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/matches/': {
+      id: '/api/matches/'
+      path: '/api/matches'
+      fullPath: '/api/matches/'
+      preLoaderRoute: typeof ApiMatchesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/reports/': {
+      id: '/api/reports/'
+      path: '/api/reports'
+      fullPath: '/api/reports/'
+      preLoaderRoute: typeof ApiReportsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/reports/upload-url': {
+      id: '/api/reports/upload-url'
+      path: '/api/reports/upload-url'
+      fullPath: '/api/reports/upload-url'
+      preLoaderRoute: typeof ApiReportsUploadUrlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/matches/$id/recovery': {
+      id: '/api/matches/$id/recovery'
+      path: '/api/matches/$id/recovery'
+      fullPath: '/api/matches/$id/recovery'
+      preLoaderRoute: typeof ApiMatchesIdRecoveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/matches/$id/verification': {
+      id: '/api/matches/$id/verification'
+      path: '/api/matches/$id/verification'
+      fullPath: '/api/matches/$id/verification'
+      preLoaderRoute: typeof ApiMatchesIdVerificationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/reports/$id/': {
+      id: '/api/reports/$id/'
+      path: '/api/reports/$id'
+      fullPath: '/api/reports/$id/'
+      preLoaderRoute: typeof ApiReportsIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/reports/$id/image': {
+      id: '/api/reports/$id/image'
+      path: '/api/reports/$id/image'
+      fullPath: '/api/reports/$id/image'
+      preLoaderRoute: typeof ApiReportsIdImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -240,12 +441,22 @@ const rootRouteChildren: RootRouteChildren = {
   ExploreRoute: ExploreRoute,
   PrivacyRoute: PrivacyRoute,
   ReportRoute: ReportRoute,
+  ApiHealthRoute: ApiHealthRoute,
   MatchesIdRoute: MatchesIdRoute,
   RecoveryIdRoute: RecoveryIdRoute,
   ReportsIdRoute: ReportsIdRoute,
   VerificationIdRoute: VerificationIdRoute,
   MatchesIndexRoute: MatchesIndexRoute,
   ReportsIndexRoute: ReportsIndexRoute,
+  ApiAuthLogoutRoute: ApiAuthLogoutRoute,
+  ApiAuthSessionRoute: ApiAuthSessionRoute,
+  ApiReportsUploadUrlRoute: ApiReportsUploadUrlRoute,
+  ApiMatchesIndexRoute: ApiMatchesIndexRoute,
+  ApiReportsIndexRoute: ApiReportsIndexRoute,
+  ApiMatchesIdRecoveryRoute: ApiMatchesIdRecoveryRoute,
+  ApiMatchesIdVerificationRoute: ApiMatchesIdVerificationRoute,
+  ApiReportsIdImageRoute: ApiReportsIdImageRoute,
+  ApiReportsIdIndexRoute: ApiReportsIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

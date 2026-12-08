@@ -1,10 +1,10 @@
-import { zodValidator } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { createFileRoute } from "@tanstack/react-router";
-import { pageHead } from "@/lib/foundigo";
+import { useQuery } from "@tanstack/react-query";
+import { authSessionOptions, pageHead } from "@/lib/foundigo";
 import { ReportForm } from "@/components/foundigo/report-form";
 export const Route = createFileRoute("/report")({
-  validateSearch: zodValidator(z.object({ type: z.string().optional() })),
+  validateSearch: z.object({ type: z.string().optional() }),
   head: () =>
     pageHead(
       "Report an item",
@@ -14,5 +14,7 @@ export const Route = createFileRoute("/report")({
 });
 function Report() {
   const { type } = Route.useSearch();
-  return <ReportForm initialType={type} />;
+  const { data: authState } = useQuery(authSessionOptions);
+  const authRequired = authState?.status === "ready" && !authState.authenticated;
+  return <ReportForm initialType={type} authRequired={authRequired} />;
 }
